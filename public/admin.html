@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f0f1a;
+            color: white;
+            min-height: 100vh;
+        }
+
+        nav {
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 16px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h1 { color: #f39c12; font-size: 20px; }
+
+        .btn-logout {
+            padding: 8px 18px;
+            background: transparent;
+            border: 1px solid #f39c12;
+            color: #f39c12;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover { background: #f39c12; color: white; }
+
+        .main { padding: 30px; max-width: 1100px; margin: 0 auto; }
+
+        .admin-badge {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-badge h2 { font-size: 18px; }
+        .admin-badge p { font-size: 13px; opacity: 0.8; margin-top: 3px; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+
+        @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 25px;
+        }
+
+        .card h3 {
+            font-size: 15px;
+            margin-bottom: 20px;
+            color: rgba(255,255,255,0.8);
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; color: rgba(255,255,255,0.6); font-size: 12px; margin-bottom: 6px; }
+
+        input, select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus { border-color: #f39c12; }
+        select option { background: #1a1a2e; }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #f39c12;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover { background: #e67e22; }
+
+        .mensaje {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .mensaje.error { background: rgba(233,69,96,0.2); color: #e94560; }
+        .mensaje.exito { background: rgba(46,213,115,0.2); color: #2ed573; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-weight: 500;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.8);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255,255,255,0.03); }
+
+        .badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge.admin { background: rgba(243,156,18,0.2); color: #f39c12; }
+        .badge.usuario { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); }
+
+        .full-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .full-card h3 {
+            font-size: 15px;
+            margin-bottom: 20px;
+            color: rgba(255,255,255,0.8);
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .empty { text-align: center; color: rgba(255,255,255,0.3); padding: 30px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <h1>⚙️ Panel Administrador</h1>
+        <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+    </nav>
+
+    <div class="main">
+        <div class="admin-badge">
+            <div style="font-size: 36px;">🛡️</div>
+            <div>
+                <h2>Panel de Control</h2>
+                <p>Acceso restringido — Solo administradores</p>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>💰 Agregar créditos a usuario</h3>
+                <div class="form-group">
+                    <label>Seleccionar usuario</label>
+                    <select id="topup-usuario"></select>
+                </div>
+                <div class="form-group">
+                    <label>Monto a agregar</label>
+                    <input type="number" id="topup-monto" placeholder="500" min="1">
+                </div>
+                <button class="btn" onclick="agregarCreditos()">AGREGAR CRÉDITOS</button>
+                <div id="topup-mensaje" class="mensaje"></div>
+            </div>
+
+            <div class="card">
+                <h3>📊 Estadísticas del sistema</h3>
+                <div style="color: rgba(255,255,255,0.5); font-size: 13px; line-height: 2;">
+                    <p>👥 Total usuarios: <span id="stat-usuarios" style="color:white; font-weight:600">-</span></p>
+                    <p>💸 Total transferencias: <span id="stat-transferencias" style="color:white; font-weight:600">-</span></p>
+                    <p>💰 Créditos en circulación: <span id="stat-creditos" style="color:white; font-weight:600">-</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="full-card">
+            <h3>👥 Lista de usuarios</h3>
+            <div id="tabla-usuarios"><p class="empty">Cargando...</p></div>
+        </div>
+
+        <div class="full-card">
+            <h3>📋 Historial completo de transferencias</h3>
+            <div id="tabla-historial"><p class="empty">Cargando...</p></div>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>
